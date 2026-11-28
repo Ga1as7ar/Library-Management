@@ -4,25 +4,241 @@
 #include <iostream>
 #include "Book.h"
 #include "Student.h"
+#include "Textbook.h"
+#include "Library.h"
+
 int main()
 {
-	Book book1("c++Prime","ZhouXK","SWUST","4215891295","000001", 99, 1, 1);
-	Student Student1(5120255017, "ZhouXK");
-	Student Student2(5120255260, "WangYY");
-	Student1.borrowBook(book1);
-	Student2.borrowBook(book1);
-	Student1.showBorrowedBooks();
-	Student2.showBorrowedBooks();
-	return 0;
+    Library library;
+    Student student(5120255017, "ZhouXK");
+
+    library.loadFile("library.txt", student);
+
+    string op;
+
+    while (true)
+    {
+        cout << "\n\n";
+        cout << "====================================" << endl;
+        cout << "     LIBRARY MANAGEMENT SYSTEM      " << endl;
+        cout << "====================================" << endl;
+        cout << "  01 | Find a book" << endl;
+        cout << "  02 | Borrow a book" << endl;
+        cout << "  03 | Return a book" << endl;
+        cout << "  04 | Show borrowed books" << endl;
+        cout << "  05 | Add a book" << endl;
+        cout << "  06 | Delete a book" << endl;
+        cout << "  07 | Show all books" << endl;
+        cout << "------------------------------------" << endl;
+        cout << "  over | Exit system" << endl;
+        cout << "====================================" << endl;
+
+        cout << "Select operation: ";
+
+        if (!(cin >> op))
+            break;
+
+        if (op == "over")
+        {
+            cout << "\n====================================" << endl;
+            cout << "    Thank you for using Library!    " << endl;
+            cout << "             Goodbye!               " << endl;
+            cout << "====================================" << endl;
+            break;
+        }
+
+        // 各个操作:
+
+        if (op == "01")
+        {
+            cout << "\n[01] FIND A BOOK" << endl;
+            cout << "------------------------------------" << endl;
+
+            string title;
+
+            cout << "Please enter the book title: ";
+            cin >> title;
+
+            Book* book = library.findBook(title);
+
+            if (book != nullptr)
+            {
+                book->display();
+            }
+            else
+            {
+                cout << "[ERROR] Book not found!" << endl;
+            }
+        }
+
+        else if (op == "02")
+        {
+            cout << "\n[02] BORROW A BOOK" << endl;
+            cout << "------------------------------------" << endl;
+
+            string title;
+            cout << "Please enter the book title: ";
+            cin >> title;
+
+            Book* book = library.findBook(title);
+
+            if (book != nullptr)
+            {
+                student.borrowBook(*book);
+                library.saveFile("library.txt", student);
+            }
+            else
+            {
+                cout << "Book not found!" << endl;
+            }
+        }
+
+        else if (op == "03")
+        {
+            cout << "\n[03] RETURN A BOOK" << endl;
+            cout << "------------------------------------" << endl;
+
+            string title;
+            cout << "Please enter the book title: ";
+            cin >> title;
+
+            Book* book = library.findBook(title);
+
+            if (book != nullptr)
+            {
+                student.returnBook(*book);
+                library.saveFile("library.txt", student);
+            }
+            else
+            {
+                cout << "Book not found!" << endl;
+            }
+        }
+        else if (op == "04")
+        {
+            cout << "\n[04] BORROWED BOOKS" << endl;
+            cout << "------------------------------------" << endl;
+
+            if (student.getBorrowedBooks().empty())
+            {
+                cout << "No borrowed books!" << endl;
+            }
+            else
+            {
+                cout << "----- Borrowed Books -----" << endl;
+
+                for (string id : student.getBorrowedBooks())
+                {
+                    Book* book = library.findBookById(id);
+
+                    if (book != nullptr)
+                    {
+                        cout << "Title : " << book->getTitle() << endl;
+                        cout << "ID    : " << book->getId() << endl;
+                        cout << "------------------------------------" << endl;
+                    }
+                }
+                cout << "Total borrowed: " << student.getBorrowedBooks().size() << endl;
+            }
+        }
+
+        else if (op == "05")
+        {
+            cout << "\n[05] ADD A BOOK" << endl;
+            cout << "------------------------------------" << endl;
+
+            string type;
+            string title, author, publisher, ISBN, id;
+            int stock;
+
+            cout << "1. Normal book" << endl;
+            cout << "2. Textbook" << endl;
+            cout << "Select book type: ";
+            cin >> type;
+
+            if (type != "1" && type != "2")
+            {
+                cout << "Invalid book type!" << endl;
+                continue;
+            }
+
+            cout << "Title: ";
+            cin >> title;
+
+            cout << "Author: ";
+            cin >> author;
+
+            cout << "Publisher: ";
+            cin >> publisher;
+
+            cout << "ISBN: ";
+            cin >> ISBN;
+
+            cout << "ID: ";
+            cin >> id;
+
+            cout << "Stock: ";
+            if (!(cin >> stock) || stock <= 0)
+            {
+                cin.clear();
+                cin.ignore(10000, '\n');
+                cout << "Invalid stock!" << endl;
+                continue;
+            }
+
+            Book* book = nullptr;
+
+            if (type == "1")
+            {
+                book = new Book(title, author, publisher, ISBN, id, stock, stock);
+            }
+            else
+            {
+                string subject;
+
+                cout << "Subject: ";
+                cin >> subject;
+
+                book = new Textbook(title, author, publisher, ISBN, id, stock, stock, subject);
+            }
+
+            if (library.addBook(*book))
+            {
+                library.saveFile("library.txt", student);
+            }
+            else
+            {
+                delete book;
+            }
+        }
+
+        else if (op == "06")
+        {
+            cout << "\n[06] DELETE A BOOK" << endl;
+            cout << "------------------------------------" << endl;
+
+            string title;
+
+            cout << "Please enter the book title: ";
+            cin >> title;
+
+            if (library.deleteBook(title))
+            {
+                library.saveFile("library.txt", student);
+            }
+        }
+
+        else if (op == "07")
+        {
+            cout << "\n[07] LIBRARY COLLECTION" << endl;
+            cout << "------------------------------------" << endl;
+
+            library.showAllBooks();
+        }
+        else
+        {
+            cout << "Invalid operation!" << endl;
+        }
+    }
+    return 0;
 }
-
-// 运行程序: Ctrl + F5 或调试 >“开始执行(不调试)”菜单
-// 调试程序: F5 或调试 >“开始调试”菜单
-
-// 入门使用技巧: 
-//   1. 使用解决方案资源管理器窗口添加/管理文件5
-//   2. 使用团队资源管理器窗口连接到源代码管理
-//   3. 使用输出窗口查看生成输出和其他消息
-//   4. 使用错误列表窗口查看错误
-//   5. 转到“项目”>“添加新项”以创建新的代码文件，或转到“项目”>“添加现有项”以将现有代码文件添加到项目
-//   6. 将来，若要再次打开此项目，请转到“文件”>“打开”>“项目”并选择 .sln 文件

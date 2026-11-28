@@ -3,43 +3,25 @@
 Student::Student() {
 	studentid = 0;
 	name = "";
-	BorrowedCount = 0;
 }
 
-Student::Student(int studentid, string name)
+Student::Student(long long studentid, string name)
 {
 	this->studentid = studentid;
-	this->name = name;
-	BorrowedCount = 0;
-}
-
-int Student::getStudentid()
-{
-	return studentid;
-}
-
-string Student::getName()
-{
-	return name;
-}
-
-int Student::getBorrowedCount()
-{
-	return BorrowedCount;
-}
-
-void Student::setStudentid(int studentid)
-{
-	this->studentid = studentid;
-}
-
-void Student::setName(string name)
-{
 	this->name = name;
 }
 
 void Student::borrowBook(Book& book)//依赖关系 用&表示需要修改返回到Book里面的值 如果没有& 那么则无法返回到Book里
 {
+	for (string id : BorrowedBooks)
+	{
+		if (id == book.getId())
+		{
+			cout << "You have already borrowed this book!" << endl;
+			return;
+		}
+	}
+
 	if (!book.canBorrow()) {
 				cout << "This book is not available for borrowing." << endl;
 				return;
@@ -47,8 +29,7 @@ void Student::borrowBook(Book& book)//依赖关系 用&表示需要修改返回到Book里面的值
 	else {
 		book.borrowOne();
 		cout << "Book borrowed successfully." << endl;
-		BorrowedBooks.push_back(&book); // 将书籍指针添加到BorrowedBooks中
-		BorrowedCount++;
+		BorrowedBooks.push_back(book.getId()); // 将书籍id添加到BorrowedBooks中
 		return;
 	}
 }
@@ -56,10 +37,9 @@ void Student::borrowBook(Book& book)//依赖关系 用&表示需要修改返回到Book里面的值
 void Student::returnBook(Book& book)
 {
 	for(auto it=BorrowedBooks.begin(); it!=BorrowedBooks.end(); ++it) {
-		if(*it == &book) {
+		if(*it == book.getId()) {
 			book.returnOne();
-			BorrowedBooks.erase(it); // 从BorrowedBooks中移除书籍指针
-			BorrowedCount--;
+			BorrowedBooks.erase(it);
 			cout << "Book returned successfully." << endl;
 			return;
 		}
@@ -67,15 +47,12 @@ void Student::returnBook(Book& book)
 	cout << "This book was not borrowed by the student." << endl;
 }
 
-void Student::showBorrowedBooks()
+void Student::resBooks(string id)
 {
-	if(BorrowedBooks.empty()) {
-		cout << "No books borrowed." << endl;
-		return;
-	}
-	cout << getName()<<" Borrowed Books:" << endl;
-	for(Book* book:BorrowedBooks){
-		cout << "Title: " << book->getTitle() << endl;
-		cout << "----------------------------" << endl;
-	}
+	BorrowedBooks.push_back(id);
+}
+
+vector<string> Student::getBorrowedBooks()
+{
+	return BorrowedBooks;
 }

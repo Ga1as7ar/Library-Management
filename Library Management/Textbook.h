@@ -1,17 +1,14 @@
 #pragma once
 #include"Book.h"
-class Textbook: public Book
+
+class Textbook: public Book//继承关系!Book是基类 Textbook是派生类，增加了subject属性
 {
 	private:
 		string subject;
-		string course;
 	public:
 		Textbook();
-		Textbook(string title, string author, string publisher, string ISBN, string id, double price, int stock, int availableCount, string subject, string course);
+		Textbook(string title, string author, string publisher, string ISBN, string id, int stock, int availableCount, string subject);
 		string getSubject();
-		string getCourse();
-		void setSubject(string subject);
-		void setCourse(string course);
 
 		void display() override;
 };

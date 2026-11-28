@@ -1,6 +1,6 @@
 #include "Book.h"
 #include<iostream>
-#include "Student.h"
+
 Book::Book()
 {
 	title = "";
@@ -8,37 +8,27 @@ Book::Book()
 	publisher = "";
 	ISBN = "";
 	id = "";
-	price = 0;
 	stock = 0;
 	availableCount = 0;
 }
 
-Book::Book(string title, string author, string publisher, string ISBN, string id, double price, int stock, int availableCount)//重载构造函数
+Book::Book(string title, string author, string publisher, string ISBN, string id, int stock, int availableCount)//重载构造函数
 {
 	this->title = title;
 	this->author = author;
 	this->publisher = publisher;
 	this->ISBN = ISBN;
 	this->id = id;
-	this->price = price;
 	this->stock = stock;
 	this->availableCount = availableCount;
 }
 
 void Book::display()
 {
-	cout << "title:" << title << endl;
-	cout << "author:" << author << endl;
-	cout << "publisher:" << publisher << endl;
-	cout << "ISBN:" << ISBN << endl;
-	cout << "id:" << id << endl;
-	cout << "price:" << price << endl;
-	if(availableCount>0){
-		cout << "availableCount:" << availableCount << endl;
-	}
-	else{
-		cout << "This book is currently not available for borrowing." << endl;
-	}
+	cout << "Title      : " << title << endl;
+	cout << "ID         : " << id << endl;
+	cout << "Stock      : " << stock << endl;
+	cout << "Available  : " << availableCount << endl;
 }
 
 string Book::getTitle()
@@ -66,9 +56,14 @@ string Book::getId()
 	return id;
 }
 
-double Book::getPrice()
+int Book::getStock()
 {
-	return price;
+	return stock;
+}
+
+int Book::getAvailableCount()
+{
+	return availableCount;
 }
 
 bool Book::canBorrow()
@@ -95,34 +90,4 @@ void Book::returnOne()
 	else{
 		cout << "Error: availableCount cannot exceed stock." << endl;
 	}
-}
-
-void Book::setTitle(string title)
-{
-	this->title = title;
-}
-
-void Book::setAuthor(string author)
-{
-	this->author = author;
-}
-
-void Book::setPublisher(string publisher)
-{
-	this->publisher = publisher;
-}
-
-void Book::setISBN(string ISBN)
-{
-	this->ISBN = ISBN;
-}
-
-void Book::setId(string id)
-{
-	this->id = id;
-}
-
-void Book::setPrice(double price)
-{
-	this->price = price;
 }

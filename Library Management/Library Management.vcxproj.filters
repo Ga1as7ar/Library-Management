@@ -27,6 +27,9 @@
     <ClCompile Include="Textbook.cpp">
       <Filter>源文件</Filter>
     </ClCompile>
+    <ClCompile Include="Library.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Book.h">
@@ -38,5 +41,11 @@
     <ClInclude Include="Textbook.h">
       <Filter>头文件</Filter>
     </ClInclude>
+    <ClInclude Include="Library.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="packages.config" />
   </ItemGroup>
 </Project>
