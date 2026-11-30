@@ -11,7 +11,7 @@ private:
 public:
 	~Library();
 	bool addBook(Book& book);
-	void showAllBooks();
+	void showAllBooks();//多态 相同的接口 实际行为却不一样
 	bool deleteBook(string title);
 	Book* findBook(string title);
 	Book* findBookById(string id);

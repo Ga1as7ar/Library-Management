@@ -1,7 +1,7 @@
 #include "Textbook.h"
 #include <iostream>
 
-Textbook::Textbook() :Book()
+Textbook::Textbook() :Book()//指定调用基类的无参构造函数
 {
 	subject = "";
 }
@@ -16,7 +16,8 @@ string Textbook::getSubject()
 	return subject;
 }
 
-void Textbook::display()
+void Textbook::display()//如果Book类声明没有用virtual 那么display是重名函数 程序不知道调用的是谁的
+//virtual能让程序根据实际对象类型选择与之对应的函数实现
 {
 	Book::display();
 	cout << "Subject    : " << subject << endl;

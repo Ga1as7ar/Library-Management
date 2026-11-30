@@ -80,11 +80,12 @@ int main()
             cout << "Please enter the book title: ";
             cin >> title;
 
-            Book* book = library.findBook(title);
+            Book* book = library.findBook(title);//申明图书指针 获得这个图书对象的地址
 
             if (book != nullptr)
             {
-                student.borrowBook(*book);
+                student.borrowBook(*book);//解引 把图书原对象传入到学生 
+                //borrowBook(Book& book)通过接引接收原对象并可以实现修改返回到原对象
                 library.saveFile("library.txt", student);
             }
             else

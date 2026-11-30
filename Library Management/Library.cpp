@@ -2,6 +2,8 @@
 #include "Textbook.h"
 #include <iostream>
 #include <fstream>
+#include <filesystem>
+using namespace std;
 
 Library::~Library()
 {
@@ -44,9 +46,9 @@ void Library::showAllBooks()
         return;
     }
 
-    for (Book* book : books)
+    for (Book* book : books)//每次循环都是同一条语句 但实际调用的函数可能不同
     {
-        book->display();
+        book->display();//Book即调用Book的display Textbook即调用Textbook的display
         cout << "------------------------------------" << endl;
     }
 
@@ -105,7 +107,7 @@ Book* Library::findBookById(string id)
 }
 
 void Library::saveFile(string filename, Student& student){
-    ofstream file(filename);//打开文件
+    ofstream file(filename);//写入文件
 
     if (!file.is_open())
     {
@@ -113,7 +115,7 @@ void Library::saveFile(string filename, Student& student){
         return;
     }
 
-    file << books.size() << endl;//保存图书种类数量
+    file << books.size() << endl;//保存图书总数量
 
 	for (Book* book : books){
 		Textbook* textbook = dynamic_cast<Textbook*>(book);//检查是不是textbook 动态类型转换
@@ -129,8 +131,7 @@ void Library::saveFile(string filename, Student& student){
 
         if (textbook != nullptr)//如果是教材，额外保存特殊属性
         {
-            file << " "
-                << textbook->getSubject();
+            file << " " << textbook->getSubject();
         }
 
         file << endl;
@@ -144,27 +145,40 @@ void Library::saveFile(string filename, Student& student){
     file << endl;
     file.close(); //关闭文件
 
-    if (file.fail()){
-        cout << "Failed to save the file!" << endl;
-        return;
-    }
-
     cout << "Save successfully!" << endl;
 }
 
+
+
+
 void Library::loadFile(string filename, Student& student)
 {
+    if (!filesystem::exists(filename))
+    {
+        ofstream file(filename);
+
+        if (!file.is_open())
+        {
+            cout << "[ERROR] File creation failed!" << endl;
+            return;
+        }
+
+        file << 0 << endl;
+        file.close();
+    }
+
     ifstream file(filename);
 
     if (!file.is_open()){
-        cout << "File opening failed!" << endl;
+        cout << "[ERROR] File opening failed!" << endl;
         return;
+    }
+    else {
+        cout << "File opening successfully！" << endl;
     }
 
     int count;
-
-    if (!(file >> count) || count < 0)
-        return;
+    file >> count;
 
     for (int i = 0; i < count; i++) {
         string type;
@@ -173,9 +187,6 @@ void Library::loadFile(string filename, Student& student)
 
         file >> type >> title >> author >> publisher >> ISBN >> id >> stock >> availableCount;
 
-        if (file.fail())
-            return;
-
         if (type == "Book") {
             books.push_back(new Book(title, author, publisher, ISBN, id, stock, availableCount));
         }
@@ -183,9 +194,6 @@ void Library::loadFile(string filename, Student& student)
         else if (type == "Textbook") {
             string subject;
             file >> subject;
-
-            if (file.fail())
-                return;
 
             books.push_back(new Textbook(title, author, publisher, ISBN, id, stock, availableCount, subject));
         }

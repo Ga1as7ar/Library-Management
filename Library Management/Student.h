@@ -4,7 +4,7 @@
 #include<vector>
 
 using namespace std;
-class Student
+class Student//与Book为依赖关系 Student要使用并且改变Book
 {
 private:
 	long long studentid;
@@ -14,8 +14,8 @@ public:
 	Student();
 	Student(long long studentid, string name);
 
-	void borrowBook(Book& book);
-	void returnBook(Book& book);
+	void borrowBook(Book& book);//使用了Book 并且还调用了Book的成员函数 &为引用传参 而非新建一个Book
+	void returnBook(Book& book);//&可以理解为原来对象的另一个名字 有了& 修改的就会返回到原对象 实现修改
 	vector<string> getBorrowedBooks();
 	void resBooks(string id);
 };
