@@ -14,10 +14,10 @@ Student::Student(long long studentid, string name)
 
 void Student::borrowBook(Book& book)//依赖关系 用&表示需要修改返回到Book里面的值 如果没有& 那么则无法返回到Book里
 {
-	for (string id : BorrowedBooks)
+	for (auto it = BorrowedBooks.begin(); it != BorrowedBooks.end(); ++it)
 		//STL-迭代器 访问和遍历元素的工具 一个广义的指针 能够指向容器的一个元素 并通过移动访问其它元素
 	{   //使用方式极度类似指针 *it类似普通指针的解引 返回指向的元素
-		if (id == book.getId())
+		if (*it == book.getId())
 		{
 			cout << "You have already borrowed this book!" << endl;
 			return;

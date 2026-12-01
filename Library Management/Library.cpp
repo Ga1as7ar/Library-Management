@@ -25,6 +25,12 @@ bool Library::addBook(Book& book)
             return false;
         }
 
+        if (b->getISBN() == book.getISBN())
+        {
+            cout << "Error: Duplicate book ISBN!" << endl;
+            return false;
+        }
+
         if (b->getId() == book.getId())
         {
             cout << "Error: Duplicate book ID!" << endl;
@@ -32,7 +38,7 @@ bool Library::addBook(Book& book)
         }
     }
 
-    books.push_back(&book);
+    books.push_back(&book);//取地址运算符 取得地址并存入容器
 
     cout << "Book added successfully!" << endl;
     return true;
@@ -55,13 +61,13 @@ void Library::showAllBooks()
     cout << "Sum: " << books.size() << endl;
 }
 
-bool Library::deleteBook(string title)
+bool Library::deleteBook(string id)
 {
-    for (auto it = books.begin(); it != books.end(); ++it)
+    for (auto it = books.begin(); it != books.end(); ++it)//books里存的是指针 所有*it代表的是指针
     {
-        Book* book = *it;
+        Book* book = *it;//指针对应指针 把指针复制一份方便操作 但需要手动销毁
 
-        if (book->getTitle() == title)
+        if (book->getId() == id)
         {
             // 判断是否存在尚未归还的图书
             if (book->getAvailableCount() != book->getStock())
@@ -71,8 +77,8 @@ bool Library::deleteBook(string title)
                 return false;
             }
 
-            delete book;
-            books.erase(it);
+            delete book;//删掉图书对象 delete释放指针指向的对象
+            books.erase(it);//对象被删除了 容器里的指针还存在并且悬空 必须释放它
 
             cout << "Book deleted successfully!" << endl;
             return true;
@@ -89,7 +95,7 @@ Book* Library::findBook(string title)
     {
         if (book->getTitle() == title)
         {
-            return book;
+            return book;//返回的是指针而非对象
         }
     }
     return nullptr;
@@ -105,11 +111,12 @@ Book* Library::findBookById(string id)
 
     return nullptr;
 }
+//文件持久化
+void Library::saveFile(string filename, Student& student)
+{
+    ofstream file(filename);//默认覆盖写入文件
 
-void Library::saveFile(string filename, Student& student){
-    ofstream file(filename);//写入文件
-
-    if (!file.is_open())
+    if (!file.is_open())//文件是否处于打开状态
     {
         cout << "Failed to open the file!" << endl;
         return;
@@ -118,8 +125,8 @@ void Library::saveFile(string filename, Student& student){
     file << books.size() << endl;//保存图书总数量
 
 	for (Book* book : books){
-		Textbook* textbook = dynamic_cast<Textbook*>(book);//检查是不是textbook 动态类型转换
-
+		Textbook* textbook = dynamic_cast<Textbook*>(book);//检查是不是textbook 动态类型转换 失败则返回空
+    
 		if (textbook != nullptr) {
 			file << "Textbook ";//说明转换成功，是textbook
 		}
@@ -129,7 +136,7 @@ void Library::saveFile(string filename, Student& student){
 
     file << book->getTitle() << " "<< book->getAuthor() << " " << book->getPublisher() << " "<< book->getISBN() << " "<< book->getId() << " "<< book->getStock() << " "<< book->getAvailableCount();//保存图书基本属性
 
-        if (textbook != nullptr)//如果是教材，额外保存特殊属性
+        if (textbook != nullptr)//如果是教材，则额外保存特殊属性
         {
             file << " " << textbook->getSubject();
         }
@@ -137,7 +144,7 @@ void Library::saveFile(string filename, Student& student){
         file << endl;
     }
 
-    for (string id : student.getBorrowedBooks())
+    for (string id : student.getBorrowedBooks())//为了记录学生借了什么书 最后存储借阅书籍的id load则把id重写恢复
     {
         file << id << " ";
     }
@@ -153,21 +160,21 @@ void Library::saveFile(string filename, Student& student){
 
 void Library::loadFile(string filename, Student& student)
 {
-    if (!filesystem::exists(filename))
+    if (!filesystem::exists(filename))//先判断文件是否存在 不存在则先创建一个空的文件 提示已创建成功
     {
         ofstream file(filename);
 
         if (!file.is_open())
         {
-            cout << "[ERROR] File creation failed!" << endl;
+            cout << "[ERROR] File creation failed!" << endl;//创建了文件还打不开说明创建失败了
             return;
         }
 
-        file << 0 << endl;
+        file << 0 << endl;//合法初始化为0
         file.close();
     }
 
-    ifstream file(filename);
+    ifstream file(filename);//开始读取文件
 
     if (!file.is_open()){
         cout << "[ERROR] File opening failed!" << endl;
@@ -178,9 +185,9 @@ void Library::loadFile(string filename, Student& student)
     }
 
     int count;
-    file >> count;
+    file >> count;//读取图书总数 赋给count方便后续操作
 
-    for (int i = 0; i < count; i++) {
+    for (int i = 0; i < count; i++) {//循环读取每一本图书信息 读取每一本书信息创建对应类型的图书放入容器内
         string type;
         string title, author, publisher, ISBN, id;
         int stock, availableCount;
@@ -202,7 +209,7 @@ void Library::loadFile(string filename, Student& student)
             return;
         }
     } 
-    string id;
+    string id;//读取借阅信息 调用resBooks函数恢复借阅信息 因为借阅容器是private 只能调用公共接口 体现了封装性
 
     while (file >> id)
     {
