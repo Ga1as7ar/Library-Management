@@ -1,8 +1,15 @@
-#include "Library.h"
+ï»¿#include "Library.h"
+#include "Magazine.h"
+#include "MilitaryBook.h"
+#include "Novel.h"
 #include "Textbook.h"
 #include <iostream>
 #include <fstream>
 #include <filesystem>
+#include <iomanip>
+#include <memory>
+#include <sstream>
+
 using namespace std;
 
 Library::~Library()
@@ -38,7 +45,7 @@ bool Library::addBook(Book& book)
         }
     }
 
-    books.push_back(&book);//È¡µØÖ·ÔËËã·û È¡µÃµØÖ·²¢´æÈëÈİÆ÷
+    books.push_back(&book);//å–åœ°å€è¿ç®—ç¬¦ å–å¾—åœ°å€å¹¶å­˜å…¥å®¹å™¨
 
     cout << "Book added successfully!" << endl;
     return true;
@@ -52,9 +59,9 @@ void Library::showAllBooks()
         return;
     }
 
-    for (Book* book : books)//Ã¿´ÎÑ­»·¶¼ÊÇÍ¬Ò»ÌõÓï¾ä µ«Êµ¼Êµ÷ÓÃµÄº¯Êı¿ÉÄÜ²»Í¬
+    for (Book* book : books)//æ¯æ¬¡å¾ªç¯éƒ½æ˜¯åŒä¸€æ¡è¯­å¥ ä½†å®é™…è°ƒç”¨çš„å‡½æ•°å¯èƒ½ä¸åŒ
     {
-        book->display();//Book¼´µ÷ÓÃBookµÄdisplay Textbook¼´µ÷ÓÃTextbookµÄdisplay
+        book->display();//Bookå³è°ƒç”¨Bookçš„display Textbookå³è°ƒç”¨Textbookçš„display
         cout << "------------------------------------" << endl;
     }
 
@@ -63,13 +70,13 @@ void Library::showAllBooks()
 
 bool Library::deleteBook(string id)
 {
-    for (auto it = books.begin(); it != books.end(); ++it)//booksÀï´æµÄÊÇÖ¸Õë ËùÓĞ*it´ú±íµÄÊÇÖ¸Õë
+    for (auto it = books.begin(); it != books.end(); ++it)//booksé‡Œå­˜çš„æ˜¯æŒ‡é’ˆ æ‰€æœ‰*itä»£è¡¨çš„æ˜¯æŒ‡é’ˆ
     {
-        Book* book = *it;//Ö¸Õë¶ÔÓ¦Ö¸Õë °ÑÖ¸Õë¸´ÖÆÒ»·İ·½±ã²Ù×÷ µ«ĞèÒªÊÖ¶¯Ïú»Ù
+        Book* book = *it;//æŒ‡é’ˆå¯¹åº”æŒ‡é’ˆ æŠŠæŒ‡é’ˆå¤åˆ¶ä¸€ä»½æ–¹ä¾¿æ“ä½œ ä½†éœ€è¦æ‰‹åŠ¨é”€æ¯
 
         if (book->getId() == id)
         {
-            // ÅĞ¶ÏÊÇ·ñ´æÔÚÉĞÎ´¹é»¹µÄÍ¼Êé
+            // åˆ¤æ–­æ˜¯å¦å­˜åœ¨å°šæœªå½’è¿˜çš„å›¾ä¹¦
             if (book->getAvailableCount() != book->getStock())
             {
                 cout << "Error: The book has not been fully returned!"
@@ -77,8 +84,8 @@ bool Library::deleteBook(string id)
                 return false;
             }
 
-            delete book;//É¾µôÍ¼Êé¶ÔÏó deleteÊÍ·ÅÖ¸ÕëÖ¸ÏòµÄ¶ÔÏó
-            books.erase(it);//¶ÔÏó±»É¾³ıÁË ÈİÆ÷ÀïµÄÖ¸Õë»¹´æÔÚ²¢ÇÒĞü¿Õ ±ØĞëÊÍ·ÅËü
+            delete book;//åˆ æ‰å›¾ä¹¦å¯¹è±¡ deleteé‡Šæ”¾æŒ‡é’ˆæŒ‡å‘çš„å¯¹è±¡
+            books.erase(it);//å¯¹è±¡è¢«åˆ é™¤äº† å®¹å™¨é‡Œçš„æŒ‡é’ˆè¿˜å­˜åœ¨å¹¶ä¸”æ‚¬ç©º å¿…é¡»é‡Šæ”¾å®ƒ
 
             cout << "Book deleted successfully!" << endl;
             return true;
@@ -95,7 +102,7 @@ Book* Library::findBook(string title)
     {
         if (book->getTitle() == title)
         {
-            return book;//·µ»ØµÄÊÇÖ¸Õë¶ø·Ç¶ÔÏó
+            return book;//è¿”å›çš„æ˜¯æŒ‡é’ˆè€Œéå¯¹è±¡
         }
     }
     return nullptr;
@@ -111,101 +118,159 @@ Book* Library::findBookById(string id)
 
     return nullptr;
 }
-//ÎÄ¼ş³Ö¾Ã»¯
-void Library::saveFile(string filename)
+namespace
 {
-    ofstream file(filename);//Ä¬ÈÏ¸²¸ÇĞ´ÈëÎÄ¼ş
+    const char* const catalogVersion = "LIBRARY_V2";
 
-    if (!file.is_open())//ÎÄ¼şÊÇ·ñ´¦ÓÚ´ò¿ª×´Ì¬
+    unique_ptr<Book> readBookRecord(istream& input)
     {
-        cout << "Failed to open the file!" << endl;
-        return;
-    }
-
-    file << books.size() << endl;//±£´æÍ¼Êé×ÜÊıÁ¿
-
-	for (Book* book : books){
-		Textbook* textbook = dynamic_cast<Textbook*>(book);//¼ì²éÊÇ²»ÊÇtextbook ¶¯Ì¬ÀàĞÍ×ª»» Ê§°ÜÔò·µ»Ø¿Õ
-    
-		if (textbook != nullptr) {
-			file << "Textbook ";//ËµÃ÷×ª»»³É¹¦£¬ÊÇtextbook
-		}
-		else {
-			file << "Book ";//×ª»»Ê§°Ü£¬ÊÇBook
-		}
-
-    file << book->getTitle() << " "<< book->getAuthor() << " " << book->getPublisher() << " "<< book->getISBN() << " "<< book->getId() << " "<< book->getStock() << " "<< book->getAvailableCount();//±£´æÍ¼Êé»ù±¾ÊôĞÔ
-
-        if (textbook != nullptr)//Èç¹ûÊÇ½Ì²Ä£¬Ôò¶îÍâ±£´æÌØÊâÊôĞÔ
+        string type, title, author, publisher, ISBN, id;
+        int stock, availableCount;
+        if (!(input >> type >> quoted(title) >> quoted(author) >> quoted(publisher)
+            >> quoted(ISBN) >> quoted(id) >> stock >> availableCount)
+            || id.empty() || id.find_first_of(" \t\r\n\v\f") != string::npos
+            || stock < 0 || availableCount < 0 || availableCount > stock)
         {
-            file << " " << textbook->getSubject();
+            return nullptr;
         }
 
-        file << endl;
+        if (type == "Book")
+            return make_unique<Book>(title, author, publisher, ISBN, id, stock, availableCount);
+
+        if (type == "Textbook")
+        {
+            string subject, educationLevel;
+            if (!(input >> quoted(subject) >> quoted(educationLevel)))
+                return nullptr;
+
+            return make_unique<Textbook>(title, author, publisher, ISBN, id,
+                stock, availableCount, subject, educationLevel);
+        }
+
+        string detail;
+        if (!(input >> quoted(detail)))
+            return nullptr;
+
+        if (type == "Novel")
+            return make_unique<Novel>(title, author, publisher, ISBN, id, stock, availableCount, detail);
+
+        if (type == "Magazine")
+            return make_unique<Magazine>(title, author, publisher, ISBN, id, stock, availableCount, detail);
+
+        if (type == "MilitaryBook")
+            return make_unique<MilitaryBook>(title, author, publisher, ISBN, id, stock, availableCount, detail);
+
+        return nullptr;
     }
-
-    file << endl;
-    file.close(); //¹Ø±ÕÎÄ¼ş
-
-    cout << "Save successfully!" << endl;
 }
 
-
-
-
-void Library::loadFile(string filename)
+bool Library::saveFile(string filename)
 {
-    if (!filesystem::exists(filename))//ÏÈÅĞ¶ÏÎÄ¼şÊÇ·ñ´æÔÚ ²»´æÔÚÔòÏÈ´´½¨Ò»¸ö¿ÕµÄÎÄ¼ş ÌáÊ¾ÒÑ´´½¨³É¹¦
+    filesystem::path temporary = filename;
+    temporary += ".tmp";
+
+    ofstream file(temporary);
+    if (!file)
     {
-        ofstream file(filename);
-
-        if (!file.is_open())
-        {
-            cout << "[ERROR] File creation failed!" << endl;//´´½¨ÁËÎÄ¼ş»¹´ò²»¿ªËµÃ÷´´½¨Ê§°ÜÁË
-            return;
-        }
-
-        file << 0 << endl;//ºÏ·¨³õÊ¼»¯Îª0
-        file.close();
+        cout << "[ERROR] Could not open the temporary library file." << endl;
+        return false;
     }
 
-    ifstream file(filename);//¿ªÊ¼¶ÁÈ¡ÎÄ¼ş
-
-    if (!file.is_open()){
-        cout << "[ERROR] File opening failed!" << endl;
-        return;
-    }
-    else {
-        cout << "File opening successfully£¡" << endl;
-    }
-
-    int count;
-    file >> count;//¶ÁÈ¡Í¼Êé×ÜÊı ¸³¸øcount·½±ãºóĞø²Ù×÷
-
-    for (int i = 0; i < count; i++) {//Ñ­»·¶ÁÈ¡Ã¿Ò»±¾Í¼ÊéĞÅÏ¢ ¶ÁÈ¡Ã¿Ò»±¾ÊéĞÅÏ¢´´½¨¶ÔÓ¦ÀàĞÍµÄÍ¼Êé·ÅÈëÈİÆ÷ÄÚ
-        string type;
-        string title, author, publisher, ISBN, id;
-        int stock, availableCount;
-
-        file >> type >> title >> author >> publisher >> ISBN >> id >> stock >> availableCount;
-
-        if (type == "Book") {
-            books.push_back(new Book(title, author, publisher, ISBN, id, stock, availableCount));
-        }
-
-        else if (type == "Textbook") {
-            string subject;
-            file >> subject;
-
-            books.push_back(new Textbook(title, author, publisher, ISBN, id, stock, availableCount, subject));
-        }
-
-        else {
-            return;
-        }
-    } 
+    file << catalogVersion << ' ' << books.size() << '\n';
+    for (Book* book : books)
+        book->saveRecord(file);
 
     file.close();
+    if (file)
+    {
+        error_code error;
+        filesystem::rename(temporary, filename, error);
+        if (!error)
+        {
+            cout << "Save successfully!" << endl;
+            return true;
+        }
+    }
+
+    error_code cleanupError;
+    filesystem::remove(temporary, cleanupError);
+    cout << "[ERROR] Could not save the library file." << endl;
+    return false;
+}
+
+bool Library::loadFile(string filename)
+{
+    error_code error;
+    bool exists = filesystem::exists(filename, error);
+    if (error)
+    {
+        cout << "[ERROR] Could not check the library file." << endl;
+        return false;
+    }
+
+    if (!exists)
+    {
+        ofstream emptyFile(filename);
+        emptyFile << catalogVersion << " 0\n";
+        emptyFile.close();
+        if (!emptyFile)
+        {
+            cout << "[ERROR] Could not create the library file." << endl;
+            return false;
+        }
+    }
+
+    ifstream file(filename);
+    if (!file)
+    {
+        cout << "[ERROR] Could not open the library file." << endl;
+        return false;
+    }
+
+    string line;
+    getline(file, line);
+    istringstream header(line);
+    string format;
+    int count;
+    if (!(header >> format >> count) || format != catalogVersion
+        || count < 0 || !(header >> ws).eof())
+    {
+        cout << "[ERROR] Invalid library file header. Expected LIBRARY_V2 and a record count." << endl;
+        return false;
+    }
+
+    Library loaded;
+    for (int i = 0; i < count; ++i)
+    {
+        if (!getline(file, line))
+        {
+            cout << "[ERROR] Could not read book record " << i + 1 << '.' << endl;
+            return false;
+        }
+
+        istringstream record(line);
+        unique_ptr<Book> book = readBookRecord(record);
+        if (!book || !(record >> ws).eof())
+        {
+            cout << "[ERROR] Invalid book record " << i + 1 << '.' << endl;
+            return false;
+        }
+
+        loaded.books.push_back(book.get());
+        book.release();
+    }
+
+    file >> ws;
+    if (!file.eof() || file.bad())
+    {
+        cout << "[ERROR] Unexpected data after the book records." << endl;
+        return false;
+    }
+
+    // å…¨éƒ¨è¯»æˆåŠŸåæ‰æ›¿æ¢é¦†è—ï¼Œè¯»å–å¤±è´¥æ—¶ç”± loaded é‡Šæ”¾ä¸´æ—¶å¯¹è±¡ã€‚
+    books.swap(loaded.books);
+    cout << "File opened successfully." << endl;
+    return true;
 }
 
 Student* Library::findStudent(long long id)

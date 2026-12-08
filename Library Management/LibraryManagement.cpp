@@ -1,6 +1,6 @@
 ﻿// Library Management.cpp主程序：业务调度
 //启动创建图书馆和学生对象->读取TXT 加载基础数据->进入while循环 显示主菜单执行业务->接收用户指令 调用成员函数->over退出循环->自动执行析构函数
-//版本2.10
+//版本2.12
 #include <iostream>
 #include <limits>
 #include <memory>
