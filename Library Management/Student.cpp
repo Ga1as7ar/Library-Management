@@ -1,4 +1,4 @@
-#include "Student.h"//ÀïÃæ°üº¬Book.hËùÒÔ²»ĞèÒª¶îÍâÔÙ¼Óinclude
+ï»¿#include "Student.h"//é‡Œé¢åŒ…å«Book.hæ‰€ä»¥ä¸éœ€è¦é¢å¤–å†åŠ include
 #include<iostream>
 
 Student::Student() {
@@ -6,17 +6,18 @@ Student::Student() {
 	name = "";
 }
 
-Student::Student(long long studentid, string name)
+Student::Student(long long studentid, string name, string password)
 {
 	this->studentid = studentid;
 	this->name = name;
+	this->password = password;
 }
 
-void Student::borrowBook(Book& book)//ÒÀÀµ¹ØÏµ ÓÃ&±íÊ¾ĞèÒªĞŞ¸Ä·µ»Øµ½BookÀïÃæµÄÖµ Èç¹ûÃ»ÓĞ& ÄÇÃ´ÔòÎŞ·¨·µ»Øµ½BookÀï
+void Student::borrowBook(Book& book)//ä¾èµ–å…³ç³» ç”¨&è¡¨ç¤ºéœ€è¦ä¿®æ”¹è¿”å›åˆ°Booké‡Œé¢çš„å€¼ å¦‚æœæ²¡æœ‰& é‚£ä¹ˆåˆ™æ— æ³•è¿”å›åˆ°Booké‡Œ
 {
 	for (auto it = BorrowedBooks.begin(); it != BorrowedBooks.end(); ++it)
-		//STL-µü´úÆ÷ ·ÃÎÊºÍ±éÀúÔªËØµÄ¹¤¾ß Ò»¸ö¹ãÒåµÄÖ¸Õë ÄÜ¹»Ö¸ÏòÈİÆ÷µÄÒ»¸öÔªËØ ²¢Í¨¹ıÒÆ¶¯·ÃÎÊÆäËüÔªËØ
-	{   //Ê¹ÓÃ·½Ê½¼«¶ÈÀàËÆÖ¸Õë *itÀàËÆÆÕÍ¨Ö¸ÕëµÄ½âÒı ·µ»ØÖ¸ÏòµÄÔªËØ
+		//STL-è¿­ä»£å™¨ è®¿é—®å’Œéå†å…ƒç´ çš„å·¥å…· ä¸€ä¸ªå¹¿ä¹‰çš„æŒ‡é’ˆ èƒ½å¤ŸæŒ‡å‘å®¹å™¨çš„ä¸€ä¸ªå…ƒç´  å¹¶é€šè¿‡ç§»åŠ¨è®¿é—®å…¶å®ƒå…ƒç´ 
+	{   //ä½¿ç”¨æ–¹å¼æåº¦ç±»ä¼¼æŒ‡é’ˆ *itç±»ä¼¼æ™®é€šæŒ‡é’ˆçš„è§£å¼• è¿”å›æŒ‡å‘çš„å…ƒç´ 
 		if (*it == book.getId())
 		{
 			cout << "You have already borrowed this book!" << endl;
@@ -31,7 +32,7 @@ void Student::borrowBook(Book& book)//ÒÀÀµ¹ØÏµ ÓÃ&±íÊ¾ĞèÒªĞŞ¸Ä·µ»Øµ½BookÀïÃæµÄÖµ
 	else {
 		book.borrowOne();
 		cout << "Book borrowed successfully." << endl;
-		BorrowedBooks.push_back(book.getId()); // ½«Êé¼®idÌí¼Óµ½BorrowedBooksÖĞ
+		BorrowedBooks.push_back(book.getId()); // å°†ä¹¦ç±idæ·»åŠ åˆ°BorrowedBooksä¸­
 		return;
 	}
 }
@@ -41,9 +42,9 @@ void Student::returnBook(Book& book)
 	for(auto it=BorrowedBooks.begin(); it!=BorrowedBooks.end(); ++it) {
 		if(*it == book.getId()) {
 			book.returnOne();
-			BorrowedBooks.erase(it);//erase½ÓÊÕµÄ¾ÍÊÇµü´úÆ÷ ¶ø·ÇÊı×éÏÂ±ê
+			BorrowedBooks.erase(it);//eraseæ¥æ”¶çš„å°±æ˜¯è¿­ä»£å™¨ è€Œéæ•°ç»„ä¸‹æ ‡
 			cout << "Book returned successfully." << endl;
-			return;//ÎªÊ²Ã´ĞèÒªÁ¢¿Ìreturn£¿ Èç¹û¼ÌĞøÖ´ĞĞ++it ¿ÉÄÜ²úÉúÎ´¶¨ÒåĞĞÎª
+			return;//ä¸ºä»€ä¹ˆéœ€è¦ç«‹åˆ»returnï¼Ÿ å¦‚æœç»§ç»­æ‰§è¡Œ++it å¯èƒ½äº§ç”Ÿæœªå®šä¹‰è¡Œä¸º
 		}
 	}
 	cout << "This book was not borrowed by the student." << endl;
@@ -57,4 +58,34 @@ void Student::resBooks(string id)
 vector<string> Student::getBorrowedBooks()
 {
 	return BorrowedBooks;
+}
+
+long long Student::getStudentId()
+{
+	return studentid;
+}
+
+string Student::getName()
+{
+	return name;
+}
+
+string Student::getPassword()
+{
+	return password;
+}
+
+bool Student::checkPassword(string password)
+{
+	return this->password == password;
+}
+
+bool Student::getIsAdmin()
+{
+	return isAdmin;
+}
+
+void Student::setAdmin(bool admin)
+{
+	isAdmin = admin;
 }

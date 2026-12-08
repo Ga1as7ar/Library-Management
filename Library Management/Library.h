@@ -1,22 +1,34 @@
-#pragma once
+ï»¿#pragma once
 #include "Book.h"
 #include <vector>
 #include <string>
 #include "Student.h"
-//×éºÏ¹ØÏµ
+//ç»„åˆå…³ç³»
 class Library
 {
 private:
-	vector<Book*> books;//libraryÓµÓĞ²¢¹ÜÀí¶à¸öBook¶ÔÏó »¹¸ºÔğËüÃÇµÄÏú»Ù
+	vector<Book*> books;//libraryæ‹¥æœ‰å¹¶ç®¡ç†å¤šä¸ªBookå¯¹è±¡ è¿˜è´Ÿè´£å®ƒä»¬çš„é”€æ¯
 public:
-	~Library();//Ïú»Ù ÊÍ·ÅÄÚ´æ
+	vector<Student> students;
+
+	Library() = default;
+	Library(const Library&) = delete;
+	Library& operator=(const Library&) = delete;
+	~Library();//é”€æ¯ é‡Šæ”¾å†…å­˜
+	// æ·»åŠ æˆåŠŸåï¼ŒLibrary æ¥ç®¡å›¾ä¹¦å¯¹è±¡çš„æ‰€æœ‰æƒã€‚
 	bool addBook(Book& book);
-	void showAllBooks();//¶àÌ¬ ÏàÍ¬µÄ½Ó¿Ú Êµ¼ÊĞĞÎªÈ´²»Ò»Ñù
+	void showAllBooks();//å¤šæ€ ç›¸åŒçš„æ¥å£ å®é™…è¡Œä¸ºå´ä¸ä¸€æ ·
 	bool deleteBook(string id);
 	Book* findBook(string title);
 	Book* findBookById(string id);
 
-	void saveFile(string filename, Student& student);
-	void loadFile(string filename, Student& student);
+	bool saveFile(string filename);
+	bool loadFile(string filename);
+	bool saveStudents(string filename);
+	bool loadStudents(string filename);
+
+	Student* findStudent(long long id);
+	bool registerStudent(long long id, string name, string password);
+	Student* login(long long id, string password);
 };
 

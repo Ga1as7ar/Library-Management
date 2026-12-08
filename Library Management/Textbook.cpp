@@ -1,24 +1,32 @@
 #include "Textbook.h"
+#include <iomanip>
 #include <iostream>
 
-Textbook::Textbook() :Book()//指定调用基类的无参构造函数
+Textbook::Textbook(string title, string author, string publisher, string ISBN, string id,
+    int stock, int availableCount, string subject, string educationLevel)
+    : Book(title, author, publisher, ISBN, id, stock, availableCount),
+      subject(subject), educationLevel(educationLevel)
 {
-	subject = "";
-}
-
-Textbook::Textbook(string title, string author, string publisher, string ISBN, string id, int stock, int availableCount, string subject) :Book(title, author, publisher, ISBN, id, stock, availableCount)
-{
-	this->subject = subject;
 }
 
 string Textbook::getSubject()
 {
-	return subject;
+    return subject;
 }
 
-void Textbook::display()//如果Book类声明没有用virtual 那么display是重名函数 程序不知道调用的是谁的
-//virtual能让程序根据实际对象类型选择与之对应的函数实现
+const char* Textbook::getType() const
 {
-	Book::display();
-	cout << "Subject    : " << subject << endl;
+    return "Textbook";
+}
+
+void Textbook::display()
+{
+    Book::display();
+    cout << "Subject    : " << subject << endl;
+    cout << "Level      : " << (educationLevel.empty() ? "Unspecified" : educationLevel) << endl;
+}
+
+void Textbook::saveDetails(std::ostream& out) const
+{
+    out << ' ' << std::quoted(subject) << ' ' << std::quoted(educationLevel);
 }

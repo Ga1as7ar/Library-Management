@@ -1,12 +1,13 @@
-#pragma once
+ï»¿#pragma once
+#include <iosfwd>
 #include<string>
 
 using namespace std;
-/*ÀàÓë¶ÔÏó£º½«ÏÖÊµµÄÍ¼Êé³éÏóÎªÒ»¸öÀà Í¨¹ıÊı¾İ³ÉÔ±ÃèÊöÊôĞÔ ³ÉÔ±º¯ÊıÃèÊöĞĞÎª 
-°ÑÕâĞ©°ü×°ÆğÀ´ Ò×ÓÚÊµÏÖ ·½±ãÇåÎú Ò»Ä¿ÁËÈ» ²»Ò×»ìÂÒ*/
+/*ç±»ä¸å¯¹è±¡ï¼šå°†ç°å®çš„å›¾ä¹¦æŠ½è±¡ä¸ºä¸€ä¸ªç±» é€šè¿‡æ•°æ®æˆå‘˜æè¿°å±æ€§ æˆå‘˜å‡½æ•°æè¿°è¡Œä¸º 
+æŠŠè¿™äº›åŒ…è£…èµ·æ¥ æ˜“äºå®ç° æ–¹ä¾¿æ¸…æ™° ä¸€ç›®äº†ç„¶ ä¸æ˜“æ··ä¹±*/
 class Book
 {
-private://Òş²ØÄÚ²¿Êı¾İ Ê¹ÓÃpublicÌá¹©Íâ²¿·ÃÎÊ½Ó¿Ú ÌåÏÖÁË·â×°
+private://éšè—å†…éƒ¨æ•°æ® ä½¿ç”¨publicæä¾›å¤–éƒ¨è®¿é—®æ¥å£ ä½“ç°äº†å°è£…
 	int stock;
 	int availableCount;
 	string title;
@@ -17,7 +18,7 @@ private://Òş²ØÄÚ²¿Êı¾İ Ê¹ÓÃpublicÌá¹©Íâ²¿·ÃÎÊ½Ó¿Ú ÌåÏÖÁË·â×°
 public:
 	Book();
 	Book(string title, string author, string publisher, string ISBN, string id, int stock, int availableCount);
-	virtual ~Book() = default;//Îö¹¹º¯Êı ¶ÔÏóÏú»ÙÊ±×Ô¶¯µ÷ÓÃ ÇåÀí¶ÔÏóÕ¼ÓÃµÄ×ÊÔ´ Eg£ºÊÍ·Å¶¯Ì¬·ÖÅäµÄÄÚ´æ
+	virtual ~Book() = default;//ææ„å‡½æ•° å¯¹è±¡é”€æ¯æ—¶è‡ªåŠ¨è°ƒç”¨ æ¸…ç†å¯¹è±¡å ç”¨çš„èµ„æº Egï¼šé‡Šæ”¾åŠ¨æ€åˆ†é…çš„å†…å­˜
 
 	string getTitle();
 	string getAuthor();
@@ -31,7 +32,12 @@ public:
 	void borrowOne();
 	void returnOne();
 
-	virtual void display();//ÉùÃ÷ÎªĞéº¯Êı ÌåÏÖ¶àÌ¬ ÅÉÉúÀà¿ÉÒÔÖØĞ´Ëü ·½±ãÒ²Áé»î
-	//ÀàÄÚÉùÃ÷ ÀàÍâÊµÏÖ Ìá¸ß´úÂë¿É¶ÁĞÔ ±ãÓÚÎ¬»¤
+	virtual void display();//å£°æ˜ä¸ºè™šå‡½æ•° ä½“ç°å¤šæ€ æ´¾ç”Ÿç±»å¯ä»¥é‡å†™å®ƒ æ–¹ä¾¿ä¹Ÿçµæ´»
+	virtual const char* getType() const;
+	void saveRecord(std::ostream& out) const;
+	//ç±»å†…å£°æ˜ ç±»å¤–å®ç° æé«˜ä»£ç å¯è¯»æ€§ ä¾¿äºç»´æŠ¤
+
+protected:
+	virtual void saveDetails(std::ostream& out) const;
 };
 

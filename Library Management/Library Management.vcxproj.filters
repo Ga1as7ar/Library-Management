@@ -30,6 +30,15 @@
     <ClCompile Include="Library.cpp">
       <Filter>源文件</Filter>
     </ClCompile>
+    <ClCompile Include="Magazine.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="MilitaryBook.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="Novel.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Book.h">
@@ -42,6 +51,15 @@
       <Filter>头文件</Filter>
     </ClInclude>
     <ClInclude Include="Library.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="Novel.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="MilitaryBook.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="Magazine.h">
       <Filter>头文件</Filter>
     </ClInclude>
   </ItemGroup>

@@ -1,22 +1,33 @@
-#pragma once
+ï»¿#pragma once
 #include"Book.h"
 #include<string>
 #include<vector>
 
 using namespace std;
-class Student//ÓëBookÎªÒÀÀµ¹ØÏµ StudentÒªÊ¹ÓÃ²¢ÇÒ¸Ä±äBook
+class Student//ä¸Bookä¸ºä¾èµ–å…³ç³» Studentè¦ä½¿ç”¨å¹¶ä¸”æ”¹å˜Book
 {
 private:
 	long long studentid;
 	string name;
-	vector<string> BorrowedBooks; //´æ´¢½èÔÄµÄÊé¼®id
+	vector<string> BorrowedBooks; //å­˜å‚¨å€Ÿé˜…çš„ä¹¦ç±id
+	string password;
+
+	bool isAdmin = false;
 public:
 	Student();
-	Student(long long studentid, string name);
+	Student(long long studentid, string name, string password);
 
-	void borrowBook(Book& book);//Ê¹ÓÃÁËBook ²¢ÇÒ»¹µ÷ÓÃÁËBookµÄ³ÉÔ±º¯Êı &ÎªÒıÓÃ´«²Î ¶ø·ÇĞÂ½¨Ò»¸öBook
-	void returnBook(Book& book);//&¿ÉÒÔÀí½âÎªÔ­À´¶ÔÏóµÄÁíÒ»¸öÃû×Ö ÓĞÁË& ĞŞ¸ÄµÄ¾Í»á·µ»Øµ½Ô­¶ÔÏó ÊµÏÖĞŞ¸Ä
+	void borrowBook(Book& book);//ä½¿ç”¨äº†Book å¹¶ä¸”è¿˜è°ƒç”¨äº†Bookçš„æˆå‘˜å‡½æ•° &ä¸ºå¼•ç”¨ä¼ å‚ è€Œéæ–°å»ºä¸€ä¸ªBook
+	void returnBook(Book& book);//&å¯ä»¥ç†è§£ä¸ºåŸæ¥å¯¹è±¡çš„å¦ä¸€ä¸ªåå­— æœ‰äº†& ä¿®æ”¹çš„å°±ä¼šè¿”å›åˆ°åŸå¯¹è±¡ å®ç°ä¿®æ”¹
 	vector<string> getBorrowedBooks();
 	void resBooks(string id);
+
+	bool checkPassword(string password);
+	long long getStudentId();
+	string getName();
+	string getPassword();
+
+	bool getIsAdmin();
+	void setAdmin(bool admin);
 };
 

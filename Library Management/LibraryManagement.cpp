@@ -1,24 +1,189 @@
 ﻿// Library Management.cpp主程序：业务调度
 //启动创建图书馆和学生对象->读取TXT 加载基础数据->进入while循环 显示主菜单执行业务->接收用户指令 调用成员函数->over退出循环->自动执行析构函数
-
+//版本2.10
 #include <iostream>
+#include <limits>
+#include <memory>
+#include <sstream>
 #include "Book.h"
 #include "Student.h"
 #include "Textbook.h"
 #include "Library.h"
+#include "Magazine.h"
+#include "MilitaryBook.h"
+#include "Novel.h"
+using namespace std;
+
+Student* loginMenu(Library& library)
+{
+    string op;
+    long long id;
+    string name, password;
+
+    while (true)
+    {
+        cout << "\n===== Login Management =====\n";
+        cout << "01. Login\n";
+        cout << "02. Register\n";
+        cout << "over. Exit\n";
+
+        cout << "Select operation: ";
+        if (!(cin >> op) || op == "over")
+            return nullptr;
+
+        if (op == "01")
+        {
+            cout << "Id and Password：";
+            if (!(cin >> id >> password)) {
+                cout << "ERROR: Invalid input!" << endl;
+                return 0;
+            }
+
+			Student* student = library.login(id, password);//账号ID是否存在 存在则检查密码是否正确 返回指针
+
+            if (student != nullptr)
+            {
+                cout << "Success！\n";
+                return student;
+            }
+
+            cout << "False！\n";
+        }
+        else if (op == "02")
+        {
+            cout << "id name password：";
+            if (!(cin >> id >> name >> password))
+                return nullptr;
+
+            if (library.registerStudent(id, name, password))
+            {
+                if (library.saveStudents("students.txt"))
+                    cout << "Success！\n";
+                else
+                    cout << "Fail！\n";
+            }
+            else
+                cout << "Exsit！\n";
+        }
+    }
+}
+
+namespace
+{
+    bool readBookText(const char* prompt, string& value)
+    {
+        cout << prompt;
+        if (!getline(cin, value))
+            return false;
+
+        const char* whitespace = " \t\r\n\v\f";
+        const auto first = value.find_first_not_of(whitespace);
+        if (first == string::npos)
+        {
+            cout << "This field cannot be empty." << endl;
+            return false;
+        }
+
+        value = value.substr(first, value.find_last_not_of(whitespace) - first + 1);
+        return true;
+    }
+
+    unique_ptr<Book> readNewBook()
+    {
+        string type;
+        cout << "1. Normal book\n"
+             << "2. Textbook\n"
+             << "3. Novel\n"
+             << "4. Magazine\n"
+             << "5. Military book\n";
+
+        if (!readBookText("Select book type: ", type))
+            return nullptr;
+
+        if (type.size() != 1 || type.front() < '1' || type.front() > '5')
+        {
+            cout << "Invalid book type!" << endl;
+            return nullptr;
+        }
+
+        string title, author, publisher, ISBN, id, stockText;
+        if (!readBookText("Title: ", title) || !readBookText("Author: ", author)
+            || !readBookText("Publisher: ", publisher) || !readBookText("ISBN: ", ISBN)
+            || !readBookText("ID: ", id))
+        {
+            return nullptr;
+        }
+
+        if (id.find_first_of(" \t\r\n\v\f") != string::npos)
+        {
+            cout << "Book ID cannot contain spaces." << endl;
+            return nullptr;
+        }
+
+        if (!readBookText("Stock: ", stockText))
+            return nullptr;
+
+        int stock;
+        istringstream stockInput(stockText);
+        if (!(stockInput >> stock) || stock <= 0 || !(stockInput >> ws).eof())
+        {
+            cout << "Invalid stock!" << endl;
+            return nullptr;
+        }
+
+        string detail;
+        switch (type.front())
+        {
+        case '1':
+            return make_unique<Book>(title, author, publisher, ISBN, id, stock, stock);
+
+        case '2':
+        {
+            string educationLevel;
+            if (!readBookText("Subject: ", detail) || !readBookText("Education level: ", educationLevel))
+                return nullptr;
+            return make_unique<Textbook>(title, author, publisher, ISBN, id, stock, stock,
+                detail, educationLevel);
+        }
+
+        case '3':
+            if (!readBookText("Genre: ", detail))
+                return nullptr;
+            return make_unique<Novel>(title, author, publisher, ISBN, id, stock, stock, detail);
+
+        case '4':
+            if (!readBookText("Issue number: ", detail))
+                return nullptr;
+            return make_unique<Magazine>(title, author, publisher, ISBN, id, stock, stock, detail);
+
+        case '5':
+            if (!readBookText("Military topic: ", detail))
+                return nullptr;
+            return make_unique<MilitaryBook>(title, author, publisher, ISBN, id, stock, stock, detail);
+        }
+
+        return nullptr;
+    }
+}
 
 int main()
 {
     Library library;
-    Student student(5120255017, "ZhouXK");
 
-    library.loadFile("library.txt", student);
+    if (!library.loadFile("library.txt"))
+        return 1;
+    library.loadStudents("students.txt");
+
+    Student* currentStudent = loginMenu(library);
+
+    if (currentStudent == nullptr)
+        return 0;
 
     string op;
 
     while (true)
     {
-        cout << "\n\n";
+        cout << "\n";
         cout << "====================================" << endl;
         cout << "     LIBRARY MANAGEMENT SYSTEM      " << endl;
         cout << "====================================" << endl;
@@ -56,8 +221,9 @@ int main()
 
             string title;
 
-            cout << "Please enter the book title: ";
-            cin >> title;
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            if (!readBookText("Please enter the book title: ", title))
+                continue;
 
             Book* book = library.findBook(title);//返回的是指针 所以用Book* book接住
 
@@ -77,16 +243,23 @@ int main()
             cout << "------------------------------------" << endl;
 
             string title;
-            cout << "Please enter the book title: ";
-            cin >> title;
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            if (!readBookText("Please enter the book title: ", title))
+                continue;
 
             Book* book = library.findBook(title);//申明图书指针 获得这个图书对象的地址
 
             if (book != nullptr)
             {
-                student.borrowBook(*book);//解引 把图书原对象传入到学生 
+                currentStudent->borrowBook(*book);//解引 把图书原对象传入到学生 
                 //borrowBook(Book& book)通过接引接收原对象并可以实现修改返回到原对象
-                library.saveFile("library.txt", student);
+                if (!library.saveFile("library.txt"))
+                    return 1;
+                if (!library.saveStudents("students.txt"))
+                {
+                    cout << "[ERROR] Could not save the student file." << endl;
+                    return 1;
+                }
             }
             else
             {
@@ -100,15 +273,22 @@ int main()
             cout << "------------------------------------" << endl;
 
             string title;
-            cout << "Please enter the book title: ";
-            cin >> title;
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            if (!readBookText("Please enter the book title: ", title))
+                continue;
 
             Book* book = library.findBook(title);
 
             if (book != nullptr)
             {
-                student.returnBook(*book);
-                library.saveFile("library.txt", student);
+                currentStudent->returnBook(*book);
+                if (!library.saveFile("library.txt"))
+                    return 1;
+                if (!library.saveStudents("students.txt"))
+                {
+                    cout << "[ERROR] Could not save the student file." << endl;
+                    return 1;
+                }
             }
             else
             {
@@ -120,7 +300,7 @@ int main()
             cout << "\n[04] BORROWED BOOKS" << endl;
             cout << "------------------------------------" << endl;
 
-            if (student.getBorrowedBooks().empty())
+            if (currentStudent->getBorrowedBooks().empty())
             {
                 cout << "No borrowed books!" << endl;
             }
@@ -128,7 +308,7 @@ int main()
             {
                 cout << "----- Borrowed Books -----" << endl;
 
-                for (string id : student.getBorrowedBooks())
+                for (string id : currentStudent->getBorrowedBooks())
                 {
                     Book* book = library.findBookById(id);
 
@@ -139,82 +319,39 @@ int main()
                         cout << "------------------------------------" << endl;
                     }
                 }
-                cout << "Total borrowed: " << student.getBorrowedBooks().size() << endl;
+                cout << "Total borrowed: " << currentStudent->getBorrowedBooks().size() << endl;
             }
         }
 
         else if (op == "05")
         {
+            if (!currentStudent->getIsAdmin())
+            {
+                cout << "ERROR: Permission denied!" << endl;
+                continue;
+            }
+
             cout << "\n[05] ADD A BOOK" << endl;
             cout << "------------------------------------" << endl;
 
-            string type;
-            string title, author, publisher, ISBN, id;
-            int stock;
-
-            cout << "1. Normal book" << endl;
-            cout << "2. Textbook" << endl;
-            cout << "Select book type: ";
-            cin >> type;
-
-            if (type != "1" && type != "2")
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            unique_ptr<Book> book = readNewBook();
+            if (book && library.addBook(*book))
             {
-                cout << "Invalid book type!" << endl;
-                continue;
-            }
-
-            cout << "Title: ";
-            cin >> title;
-
-            cout << "Author: ";
-            cin >> author;
-
-            cout << "Publisher: ";
-            cin >> publisher;
-
-            cout << "ISBN: ";
-            cin >> ISBN;
-
-            cout << "ID: ";
-            cin >> id;
-
-            cout << "Stock: ";
-            if (!(cin >> stock) || stock <= 0)//如果输入不合法
-            {
-                cin.clear();//清除输入的错误状态
-                cin.ignore(10000, '\n');//丢掉输入缓存区的残余数据 最多丢10000个字符 遇到换行就停止
-                cout << "Invalid stock!" << endl;
-                continue;
-            }
-
-            Book* book = nullptr;//动态创建图书指针
-
-            if (type == "1")
-            {
-                book = new Book(title, author, publisher, ISBN, id, stock, stock);
-            }
-            else
-            {
-                string subject;
-
-                cout << "Subject: ";
-                cin >> subject;
-
-                book = new Textbook(title, author, publisher, ISBN, id, stock, stock, subject);
-            }
-
-            if (library.addBook(*book))//把图书指针解引传入addBook addBook(Book& book)引用接收原图书对象
-            {
-                library.saveFile("library.txt", student);
-            }
-            else
-            {
-                delete book;
+                book.release(); // 添加成功后由 Library 负责销毁。
+                if (!library.saveFile("library.txt"))
+                    return 1;
             }
         }
 
         else if (op == "06")
         {
+            if (!currentStudent->getIsAdmin())
+            {
+                cout << "ERROR: Permission denied!" << endl;
+                continue;
+            }
+
             cout << "\n[06] DELETE A BOOK" << endl;
             cout << "------------------------------------" << endl;
 
@@ -223,10 +360,8 @@ int main()
             cout << "Please enter the book id: ";
             cin >> id;
 
-            if (library.deleteBook(id))
-            {
-                library.saveFile("library.txt", student);
-            }
+            if (library.deleteBook(id) && !library.saveFile("library.txt"))
+                return 1;
         }
 
         else if (op == "07")
@@ -248,7 +383,7 @@ STL知识点：
 vector动态数组容器 负责存储借阅记录和馆藏
 push_back()在末尾添加元素
 erase()删除指定的元素
-begin()首元素迭代器 遍历容器
+begin()返回首元素迭代器 遍历容器
 end()尾后迭代器 用于判断遍历是否结束
 size()获取元素数量
 empty()判断容器是否为空

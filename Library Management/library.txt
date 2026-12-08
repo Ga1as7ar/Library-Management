@@ -1,3 +1,3 @@
-1
-Book C++prime WYY SWUST 0001 0001 3 2
-0001 
+LIBRARY_V2 2
+Book "C++prime" "WYY" "SWUST" "0001" "0001" 3 1
+Textbook "HIGHMATH" "ZXK" "SWUST" "0002" "0002" 1 0 "MATH" ""

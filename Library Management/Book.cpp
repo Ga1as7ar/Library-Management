@@ -1,7 +1,8 @@
-#include "Book.h"
+ï»¿#include "Book.h"
+#include <iomanip>
 #include<iostream>
-
-Book::Book()//²»´ø²Î¹¹Ôìº¯Êý ÔÚ´´½¨¶ÔÏóÊ±×Ô¶¯³õÊ¼»¯ Ö»ÄÜ´æÔÚÒ»¸ö
+using namespace std;
+Book::Book()//ä¸å¸¦å‚æž„é€ å‡½æ•° åœ¨åˆ›å»ºå¯¹è±¡æ—¶è‡ªåŠ¨åˆå§‹åŒ– åªèƒ½å­˜åœ¨ä¸€ä¸ª
 {
 	title = "";
 	author = "";
@@ -12,24 +13,41 @@ Book::Book()//²»´ø²Î¹¹Ôìº¯Êý ÔÚ´´½¨¶ÔÏóÊ±×Ô¶¯³õÊ¼»¯ Ö»ÄÜ´æÔÚÒ»¸ö
 	availableCount = 0;
 }
 
-Book::Book(string title, string author, string publisher, string ISBN, string id, int stock, int availableCount)//ÖØÔØ¹¹Ôìº¯Êý
+Book::Book(string title, string author, string publisher, string ISBN, string id, int stock, int availableCount)//é‡è½½æž„é€ å‡½æ•°
 {
-	this->title = title;//thisÎªÖ¸Ïòµ±Ç°¶ÔÏóµÄÖ¸Õë Ã÷È·ÕâÊÇ¶ÔÏóµÄ³ÉÔ±±äÁ¿¶ø·ÇÐÎ²Î ×÷³öÇø·Ö
+	this->title = title;//thisä¸ºæŒ‡å‘å½“å‰å¯¹è±¡çš„æŒ‡é’ˆ æ˜Žç¡®è¿™æ˜¯å¯¹è±¡çš„æˆå‘˜å˜é‡è€Œéžå½¢å‚ ä½œå‡ºåŒºåˆ†
 	this->author = author;
 	this->publisher = publisher;
 	this->ISBN = ISBN;
 	this->id = id;
 	this->stock = stock;
 	this->availableCount = availableCount;
-}//´ø²Î¹¹Ôìº¯Êý ´´½¨¶ÔÏóÊ±°ÑÎÒÃÇµÄ²ÎÊý´«Èë¶ÔÏóÀï Íê³É³õÊ¼»¯
-//¶à¸ö¹¹Ôìº¯Êý-º¯ÊýµÄÖØÔØ
+}//å¸¦å‚æž„é€ å‡½æ•° åˆ›å»ºå¯¹è±¡æ—¶æŠŠæˆ‘ä»¬çš„å‚æ•°ä¼ å…¥å¯¹è±¡é‡Œ å®Œæˆåˆå§‹åŒ–
+//å¤šä¸ªæž„é€ å‡½æ•°-å‡½æ•°çš„é‡è½½
 
-void Book::display()//::Îª×÷ÓÃÓò½âÎöÔËËã·û ±íÊ¾Õâ¸öº¯ÊýÊôÓÚBookÀà
+void Book::display()//::ä¸ºä½œç”¨åŸŸè§£æžè¿ç®—ç¬¦ è¡¨ç¤ºè¿™ä¸ªå‡½æ•°å±žäºŽBookç±»
 {
 	cout << "Title      : " << title << endl;
+	cout << "Type       : " << getType() << endl;
 	cout << "ID         : " << id << endl;
 	cout << "Stock      : " << stock << endl;
 	cout << "Available  : " << availableCount << endl;
+}
+
+const char* Book::getType() const
+{
+	return "Book";
+}
+
+void Book::saveRecord(ostream& out) const
+{
+	out << getType() << ' ' << quoted(title) << ' ' << quoted(author)<< ' ' << quoted(publisher) << ' ' << quoted(ISBN)<< ' ' << quoted(id) << ' ' << stock << ' ' << availableCount;
+	saveDetails(out);
+	out << '\n';
+}
+
+void Book::saveDetails(ostream&) const
+{
 }
 
 string Book::getTitle()
